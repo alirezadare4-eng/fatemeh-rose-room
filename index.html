@@ -1,0 +1,1632 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اتاقِ رزهای فاطمه</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312080a'/%3E%3Cpath d='M16 7c2.4 2.7 4.7 4.4 4.7 7.8 0 2.6-2.1 4.7-4.7 4.7s-4.7-2.1-4.7-4.7c0-3.4 2.3-5.1 4.7-7.8z' fill='%239a1b36' stroke='%23f3c88b' stroke-width='1.2'/%3E%3Cpath d='M16 19.5V27' stroke='%23f3c88b' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-mahogany: #12080a;
+      --crimson: #8b172f;
+      --crimson-bright: #b82243;
+      --amber: #f3c88b;
+      --ivory: #fbf4ec;
+      --rose-muted: #d8b8b2;
+      --glass-border: rgba(243, 200, 139, 0.28);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-mahogany);
+      color: var(--ivory);
+      font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-poetic {
+      font-family: "Amiri", "B Nazanin", "Vazirmatn", Georgia, serif;
+    }
+
+    /* ================= CINEMATIC 3D STAGE ================= */
+    .stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--bg-mahogany);
+      perspective: 1100px;
+    }
+
+    /* Camera rig wraps photo + live candle flames + moonlight shafts + hotspots */
+    .camera-rig {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .room-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      filter: blur(10px) brightness(0.48) saturate(1.0);
+      transition: filter 1.25s ease;
+      will-change: filter;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .stage.entered .room-photo {
+      filter: blur(0px) brightness(var(--room-brightness, 0.90)) saturate(var(--room-sat, 1.06));
+    }
+
+    /* Swaying moonlight / window curtain light shafts */
+    .light-rays {
+      position: absolute;
+      inset: -10%;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0;
+      transition: opacity 1.3s ease 0.2s;
+      mix-blend-mode: screen;
+      overflow: hidden;
+    }
+
+    .stage.entered .light-rays {
+      opacity: 1;
+    }
+
+    .ray {
+      position: absolute;
+      top: -12%;
+      width: 24%;
+      height: 135%;
+      background: linear-gradient(180deg, rgba(255, 224, 174, 0.16) 0%, rgba(243, 180, 128, 0.08) 48%, transparent 82%);
+      filter: blur(22px);
+      transform-origin: top center;
+    }
+
+    .ray-1 {
+      left: 56%;
+      animation: raySway1 7.5s ease-in-out infinite;
+    }
+
+    .ray-2 {
+      left: 66%;
+      width: 18%;
+      background: linear-gradient(180deg, rgba(215, 228, 255, 0.14) 0%, rgba(255, 206, 152, 0.06) 52%, transparent 85%);
+      animation: raySway2 9.2s ease-in-out infinite;
+    }
+
+    .ray-3 {
+      left: 22%;
+      width: 28%;
+      background: radial-gradient(ellipse at 50% 62%, rgba(255, 176, 86, 0.16) 0%, transparent 65%);
+      animation: warmPulse 5.4s ease-in-out infinite;
+    }
+
+    @keyframes raySway1 {
+      0%, 100% { transform: rotate(14deg) translateX(-14px) scaleX(0.95); opacity: 0.65; }
+      50% { transform: rotate(22deg) translateX(22px) scaleX(1.18); opacity: 1; }
+    }
+
+    @keyframes raySway2 {
+      0%, 100% { transform: rotate(19deg) translateX(16px) scaleX(1.05); opacity: 0.55; }
+      50% { transform: rotate(11deg) translateX(-20px) scaleX(0.9); opacity: 0.95; }
+    }
+
+    @keyframes warmPulse {
+      0%, 100% { transform: scale(0.94); opacity: 0.6; }
+      50% { transform: scale(1.14); opacity: 1; }
+    }
+
+    /* Live flickering candlelight flames & rising ember glow pools */
+    #candles-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      opacity: 0;
+      transition: opacity 1.1s ease 0.15s;
+      z-index: 3;
+    }
+
+    .stage.entered #candles-canvas {
+      opacity: 1;
+    }
+
+    /* Cinematic breathing vignette */
+    .room-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 5;
+      background:
+        radial-gradient(ellipse at 50% 56%, rgba(248, 184, 102, var(--warm-glow, 0.08)) 0%, transparent 56%),
+        linear-gradient(180deg, rgba(14, 6, 8, 0.72) 0%, rgba(14, 6, 8, 0.22) 22%, rgba(14, 6, 8, 0.05) 45%, rgba(14, 6, 8, 0.14) 70%, rgba(14, 6, 8, 0.78) 100%);
+    }
+
+    /* Lush swirling petals + fireflies + cursor ribbon + click shockwaves */
+    #atmosphere-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    /* ================= ACT 1: LIVING VEILED ENTRANCE ================= */
+    .entrance-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      background: radial-gradient(circle at 50% 45%, rgba(56, 12, 24, 0.34) 0%, rgba(12, 5, 7, 0.76) 100%);
+      transition: opacity 1.05s ease, visibility 1.05s ease, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .entrance-veil.hidden-veil {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(1.12);
+      pointer-events: none;
+    }
+
+    .entrance-card {
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+    }
+
+    @keyframes crestFloat {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+
+    .rose-crest {
+      width: 50px;
+      height: 50px;
+      color: var(--amber);
+      filter: drop-shadow(0 0 16px rgba(243, 200, 139, 0.52));
+      animation: crestFloat 3.8s ease-in-out infinite;
+    }
+
+    @keyframes titleGlow {
+      0%, 100% { text-shadow: 0 6px 32px rgba(0, 0, 0, 0.55), 0 0 22px rgba(243, 200, 139, 0.22); }
+      50% { text-shadow: 0 6px 32px rgba(0, 0, 0, 0.55), 0 0 42px rgba(243, 188, 120, 0.52); }
+    }
+
+    .entrance-name {
+      font-size: clamp(3rem, 7.5vw, 4.6rem);
+      line-height: 1.15;
+      font-weight: 700;
+      color: var(--ivory);
+      animation: titleGlow 3.6s ease-in-out infinite;
+    }
+
+    .entrance-sub {
+      font-size: clamp(1rem, 2.4vw, 1.15rem);
+      line-height: 2;
+      color: var(--rose-muted);
+      font-weight: 300;
+      max-width: 34ch;
+    }
+
+    .enter-btn {
+      margin-top: 0.75rem;
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.95rem 2.4rem;
+      border-radius: 999px;
+      border: 1px solid rgba(243, 200, 139, 0.55);
+      background: linear-gradient(135deg, #a81c3b 0%, #681023 100%);
+      color: var(--ivory);
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      box-shadow: 0 12px 36px rgba(168, 28, 59, 0.56), inset 0 1px 0 rgba(255, 240, 230, 0.26);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    }
+
+    .enter-btn::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 30%, rgba(255, 238, 208, 0.36) 50%, transparent 70%);
+      transform: translateX(120%);
+      animation: sheenSweep 2.8s ease-in-out infinite;
+    }
+
+    @keyframes sheenSweep {
+      0%, 42% { transform: translateX(120%); }
+      100% { transform: translateX(-120%); }
+    }
+
+    .enter-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      background: linear-gradient(135deg, #bf2245 0%, #7d132a 100%);
+      box-shadow: 0 16px 46px rgba(191, 34, 69, 0.68), 0 0 26px rgba(243, 200, 139, 0.32);
+    }
+
+    .enter-btn:focus-visible,
+    .icon-pill:focus-visible,
+    .hotspot:focus-visible,
+    .dock-btn:focus-visible,
+    .modal-btn:focus-visible {
+      outline: 2px solid var(--amber);
+      outline-offset: 3px;
+    }
+
+    /* ================= ROOM HUD ================= */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 15;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: clamp(0.95rem, 2.6vw, 1.65rem) clamp(1rem, 3vw, 2.2rem);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-12px);
+      transition: opacity 0.85s ease 0.45s, transform 0.85s ease 0.45s;
+    }
+
+    .stage.entered .top-bar {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .brand-title {
+      pointer-events: auto;
+    }
+
+    .brand-title h1 {
+      font-size: clamp(1.3rem, 2.8vw, 1.95rem);
+      line-height: 1.25;
+      color: var(--ivory);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.75), 0 0 24px rgba(243, 200, 139, 0.2);
+    }
+
+    .brand-title p {
+      margin-top: 0.2rem;
+      font-size: 0.82rem;
+      color: var(--rose-muted);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.85);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      pointer-events: auto;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .icon-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.48rem 0.88rem;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(18, 8, 10, 0.68);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--ivory);
+      font-family: inherit;
+      font-size: 0.79rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .icon-pill:hover {
+      background: rgba(44, 15, 22, 0.88);
+      border-color: rgba(243, 200, 139, 0.58);
+      transform: translateY(-1px);
+    }
+
+    .icon-pill:active {
+      transform: scale(0.96);
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 12px;
+    }
+
+    .eq-bars span {
+      width: 2.5px;
+      height: 4px;
+      border-radius: 2px;
+      background: var(--amber);
+      opacity: 0.45;
+      transition: opacity 0.25s ease, height 0.25s ease;
+    }
+
+    .icon-pill.playing .eq-bars span {
+      opacity: 1;
+      box-shadow: 0 0 8px rgba(243, 200, 139, 0.75);
+      animation: eqBounce 0.9s ease-in-out infinite;
+    }
+
+    .icon-pill.playing .eq-bars span:nth-child(2) { animation-delay: 0.2s; }
+    .icon-pill.playing .eq-bars span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes eqBounce {
+      0%, 100% { height: 4px; }
+      50% { height: 12px; }
+    }
+
+    /* ================= INTERACTIVE HOTSPOTS ================= */
+    .hotspots-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.9s ease 0.6s;
+    }
+
+    .stage.entered .hotspots-layer {
+      opacity: 1;
+    }
+
+    .hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      width: 52px;
+      height: 52px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .hotspot-halo {
+      position: absolute;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(250, 214, 148, 0.62) 0%, rgba(250, 214, 148, 0) 70%);
+      animation: candlePulse 2.1s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .hotspot-ripple, .hotspot-ripple-2 {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1.2px solid rgba(251, 224, 178, 0.72);
+      animation: rippleOut 2.4s ease-out infinite;
+      pointer-events: none;
+    }
+
+    .hotspot-ripple-2 {
+      animation-delay: 1.2s;
+    }
+
+    .hotspot-ring {
+      position: absolute;
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      border: 1.3px solid rgba(255, 232, 188, 0.82);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .hotspot-core {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fffaf0 0%, #f5cb88 65%, #d68e46 100%);
+      box-shadow: 0 0 18px rgba(245, 203, 136, 1), 0 0 34px rgba(243, 174, 88, 0.72);
+      transition: transform 0.25s ease, background 0.3s ease;
+    }
+
+    .hotspot:hover .hotspot-ring { transform: scale(1.34); border-color: #fff5df; }
+    .hotspot:hover .hotspot-core { transform: scale(1.26); }
+
+    .hotspot.is-read .hotspot-halo {
+      animation: candlePulse 3.4s ease-in-out infinite;
+      opacity: 0.55;
+      background: radial-gradient(circle, rgba(236, 132, 158, 0.45) 0%, transparent 70%);
+    }
+    .hotspot.is-read .hotspot-ripple,
+    .hotspot.is-read .hotspot-ripple-2 { display: none; }
+    .hotspot.is-read .hotspot-ring { border-color: rgba(245, 174, 190, 0.62); }
+    .hotspot.is-read .hotspot-core {
+      background: radial-gradient(circle at 35% 35%, #fff2f5 0%, #e47d97 75%);
+      box-shadow: 0 0 14px rgba(228, 125, 151, 0.8);
+    }
+
+    .hotspot-label {
+      position: absolute;
+      bottom: calc(100% + 5px);
+      white-space: nowrap;
+      padding: 0.3rem 0.78rem;
+      border-radius: 999px;
+      background: rgba(18, 8, 10, 0.88);
+      border: 1px solid rgba(243, 200, 139, 0.38);
+      color: var(--ivory);
+      font-family: inherit;
+      font-size: 0.76rem;
+      opacity: 0;
+      transform: translateY(5px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      pointer-events: none;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    }
+
+    .hotspot:hover .hotspot-label,
+    .hotspot:focus-visible .hotspot-label {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes candlePulse {
+      0%, 100% { transform: scale(0.84); opacity: 0.55; }
+      50% { transform: scale(1.36); opacity: 1; }
+    }
+
+    @keyframes rippleOut {
+      0% { transform: scale(0.9); opacity: 0.78; }
+      100% { transform: scale(2.4); opacity: 0; }
+    }
+
+    /* ================= BOTTOM DOCK ================= */
+    .bottom-dock {
+      position: fixed;
+      bottom: clamp(0.9rem, 2.6vw, 1.6rem);
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 0.65rem 0.5rem 0.9rem;
+      border-radius: 999px;
+      background: rgba(18, 8, 10, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.52);
+      opacity: 0;
+      transition: opacity 0.85s ease 0.55s, transform 0.85s ease 0.55s;
+      max-width: calc(100vw - 1.5rem);
+    }
+
+    .stage.entered .bottom-dock {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .progress-text {
+      font-size: 0.8rem;
+      color: var(--rose-muted);
+      white-space: nowrap;
+      padding-right: 0.3rem;
+    }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .progress-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      background: rgba(243, 200, 139, 0.28);
+      transition: background 0.3s ease, transform 0.25s ease, box-shadow 0.3s ease;
+    }
+
+    .progress-dot:hover { transform: scale(1.3); }
+    .progress-dot.done {
+      background: var(--amber);
+      box-shadow: 0 0 10px rgba(243, 200, 139, 0.85);
+    }
+
+    .dock-btn {
+      padding: 0.48rem 1.05rem;
+      border-radius: 999px;
+      border: 1px solid rgba(243, 200, 139, 0.38);
+      background: rgba(145, 24, 50, 0.85);
+      color: var(--ivory);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.25s ease, transform 0.2s ease, box-shadow 0.25s ease;
+    }
+
+    .dock-btn:hover { background: var(--crimson-bright); transform: translateY(-1px); }
+
+    .dock-btn.letter-ready {
+      background: linear-gradient(135deg, #cf974c 0%, #8b172f 100%);
+      border-color: rgba(255, 236, 198, 0.88);
+      animation: readyGlow 2s ease-in-out infinite;
+    }
+
+    @keyframes readyGlow {
+      0%, 100% { box-shadow: 0 0 16px rgba(243, 200, 139, 0.45); transform: scale(1); }
+      50% { box-shadow: 0 0 32px rgba(243, 200, 139, 0.85); transform: scale(1.03); }
+    }
+
+    /* ================= MODALS WITH LYRICAL WORD REVEAL ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: rgba(10, 4, 6, 0.56);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.38s ease, visibility 0.38s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .note-sheet {
+      position: relative;
+      width: 100%;
+      max-width: 510px;
+      border-radius: 20px;
+      padding: clamp(1.6rem, 4vw, 2.3rem);
+      background: linear-gradient(165deg, rgba(28, 12, 16, 0.93) 0%, rgba(16, 7, 9, 0.96) 100%);
+      border: 1px solid rgba(243, 200, 139, 0.32);
+      box-shadow: 0 26px 68px rgba(0, 0, 0, 0.68), 0 0 40px rgba(139, 23, 47, 0.22), inset 0 1px 0 rgba(255, 240, 224, 0.1);
+      transform: translateY(22px) scale(0.95);
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.open .note-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .note-sheet.final-sheet {
+      max-width: 600px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      padding: clamp(1.35rem, 3vw, 1.9rem);
+      background: linear-gradient(170deg, rgba(35, 13, 20, 0.95) 0%, rgba(18, 7, 10, 0.98) 100%);
+      border-color: rgba(243, 200, 139, 0.48);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(243, 200, 139, 0.35) transparent;
+    }
+
+    .note-sheet.final-sheet::-webkit-scrollbar { width: 5px; }
+    .note-sheet.final-sheet::-webkit-scrollbar-thumb { background: rgba(243, 200, 139, 0.32); border-radius: 999px; }
+    .note-sheet.final-sheet .note-heading { margin-bottom: 0.7rem; }
+    .note-sheet.final-sheet .note-divider { margin-bottom: 0.85rem; }
+    .note-sheet.final-sheet .note-body { font-size: clamp(0.93rem, 1.85vw, 1.01rem); line-height: 1.9; }
+    .note-sheet.final-sheet .final-paragraphs { gap: 0.75rem; }
+    .note-sheet.final-sheet .letter-signature { margin-top: 1.1rem; padding-top: 0.85rem; }
+    .note-sheet.final-sheet .modal-actions { margin-top: 1.1rem; }
+
+    .note-place {
+      font-size: 0.78rem;
+      color: var(--amber);
+      margin-bottom: 0.45rem;
+      opacity: 0.92;
+    }
+
+    .note-heading {
+      font-size: clamp(1.5rem, 3.6vw, 1.95rem);
+      color: var(--ivory);
+      line-height: 1.35;
+      margin-bottom: 1rem;
+    }
+
+    .note-divider {
+      width: 64px;
+      height: 1px;
+      background: linear-gradient(to left, var(--amber), transparent);
+      margin-bottom: 1.15rem;
+      opacity: 0.78;
+      transform-origin: right center;
+      transform: scaleX(0);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+    }
+
+    .modal-backdrop.open .note-divider { transform: scaleX(1); }
+
+    .note-body {
+      font-size: clamp(1rem, 2.3vw, 1.1rem);
+      line-height: 2.05;
+      color: #f4e6de;
+      font-weight: 300;
+    }
+
+    @keyframes wordGlide {
+      from { opacity: 0; transform: translateY(7px); filter: blur(3px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0px); }
+    }
+
+    .lyric-word {
+      display: inline-block;
+      animation: wordGlide 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .final-paragraphs {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .letter-signature {
+      margin-top: 1.6rem;
+      padding-top: 1.1rem;
+      border-top: 1px solid rgba(243, 200, 139, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--amber);
+      font-size: 0.95rem;
+    }
+
+    .modal-actions {
+      margin-top: 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .modal-btn {
+      padding: 0.6rem 1.25rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .modal-btn-ghost {
+      background: transparent;
+      border: 1px solid rgba(243, 200, 139, 0.26);
+      color: var(--rose-muted);
+    }
+
+    .modal-btn-ghost:hover { background: rgba(255, 255, 255, 0.06); color: var(--ivory); }
+
+    .modal-btn-primary {
+      background: linear-gradient(135deg, #a21c3a 0%, #721227 100%);
+      border: 1px solid rgba(243, 200, 139, 0.4);
+      color: var(--ivory);
+      font-weight: 500;
+    }
+
+    .modal-btn-primary:hover { background: linear-gradient(135deg, #bb2244 0%, #86162f 100%); }
+
+    @media (max-width: 600px) {
+      .progress-text { display: none; }
+      .hotspot-label { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hotspot-halo, .hotspot-ripple, .hotspot-ripple-2, .rose-crest, .entrance-name, .enter-btn::after, .dock-btn.letter-ready, .ray { animation: none !important; }
+      .room-photo, .entrance-veil, .note-sheet { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="stage" id="stage">
+    <!-- Synchronized Living 3D Camera Rig -->
+    <div class="camera-rig" id="camera-rig">
+      <img src="./rose-room.jpg" alt="اتاقی شمع‌آجین و پر از گل‌های رز قرمز" class="room-photo" id="room-photo" />
+
+      <!-- Swaying Volumetric Moonlight & Warm Curtain Light Shafts -->
+      <div class="light-rays" aria-hidden="true">
+        <div class="ray ray-1"></div>
+        <div class="ray ray-2"></div>
+        <div class="ray ray-3"></div>
+      </div>
+
+      <!-- Live Dancing Flames & Rising Embers Anchored to All 16 Real Candles -->
+      <canvas id="candles-canvas" aria-hidden="true"></canvas>
+
+      <!-- 5 Interactive Candlelight Hotspots -->
+      <div class="hotspots-layer" id="hotspots-layer" aria-label="نقاط عاشقانه در اتاق"></div>
+    </div>
+
+    <div class="room-vignette" id="room-vignette"></div>
+
+    <!-- Swirling Crimson Petals + Glowing Fireflies + Interactive Cursor Ribbon & Click Blooms -->
+    <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
+
+    <!-- Top Minimal Bar -->
+    <header class="top-bar">
+      <div class="brand-title">
+        <h1 class="font-poetic">اتاقِ رزهای فاطمه</h1>
+        <p id="room-hint">روی نورهای گرمِ میان گل‌ها بزن یا هر جای اتاق کلیک کن</p>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="icon-pill" id="shower-btn" aria-label="باران گلبرگ رز قرمز">
+          <span>باران گلبرگ</span>
+        </button>
+        <button type="button" class="icon-pill" id="audio-btn" aria-pressed="false" aria-label="پخش یا توقف آهنگ">
+          <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span id="audio-label">آهنگ خاموش</span>
+        </button>
+      </div>
+    </header>
+    <audio id="bg-music" src="./music.mp3" loop preload="auto"></audio>
+
+    <!-- Bottom Progress & Sequential Navigation Dock -->
+    <nav class="bottom-dock" aria-label="مرور یادداشت‌ها">
+      <span class="progress-text" id="progress-text">۰ از ۵ یادداشت</span>
+      <div class="progress-dots" id="progress-dots"></div>
+      <button type="button" class="dock-btn" id="next-action-btn">شروع خواندن</button>
+    </nav>
+  </main>
+
+  <!-- ACT 1: LIVING VEILED ENTRANCE -->
+  <section class="entrance-veil" id="entrance-veil" aria-label="ورود به اتاق فاطمه">
+    <div class="entrance-card">
+      <svg class="rose-crest" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <path d="M24 9C27.5 13 31 15.5 31 20.5C31 24.4 27.9 27.5 24 27.5C20.1 27.5 17 24.4 17 20.5C17 15.5 20.5 13 24 9Z" stroke="currentColor" stroke-width="1.35"/>
+        <path d="M24 14C26 16.5 27.5 18.2 27.5 20.8C27.5 22.8 25.9 24.3 24 24.3C22.1 24.3 20.5 22.8 20.5 20.8C20.5 18.2 22 16.5 24 14Z" stroke="currentColor" stroke-width="1.2" opacity="0.8"/>
+        <path d="M24 27.5V40" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+        <path d="M24 33C20.5 32.8 18 30.8 17 28.5C20 28.5 22.5 30 24 33Z" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M24 35C27.5 34.8 30 32.8 31 30.5C28 30.5 25.5 32 24 35Z" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+      <h1 class="entrance-name font-poetic">فاطمه</h1>
+      <p class="entrance-sub">درِ این اتاق پر از رز قرمز، فقط به روی تو باز می‌شه؛ آروم بیا داخل.</p>
+      <button type="button" class="enter-btn" id="enter-btn">
+        <span>وارد اتاق شو</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- NOTE READER MODAL -->
+  <div class="modal-backdrop" id="note-modal" role="dialog" aria-modal="true" aria-labelledby="note-heading">
+    <article class="note-sheet">
+      <p class="note-place" id="note-place"></p>
+      <h2 class="note-heading font-poetic" id="note-heading"></h2>
+      <div class="note-divider"></div>
+      <p class="note-body" id="note-body"></p>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-ghost" id="close-note-btn">بازگشت به اتاق</button>
+        <button type="button" class="modal-btn modal-btn-primary" id="next-note-btn">یادداشت بعدی</button>
+      </div>
+    </article>
+  </div>
+
+  <!-- FINAL KEEPSAKE LETTER MODAL -->
+  <div class="modal-backdrop" id="final-modal" role="dialog" aria-modal="true" aria-labelledby="final-heading">
+    <article class="note-sheet final-sheet">
+      <p class="note-place">نامهٔ پایانیِ اتاقِ رزها</p>
+      <h2 class="note-heading font-poetic" id="final-heading">برای فاطمه، تمامِ جانم</h2>
+      <div class="note-divider"></div>
+      <div class="final-paragraphs" id="final-paragraphs"></div>
+      <div class="letter-signature">
+        <span class="font-poetic" style="font-size: 1.15rem;">همیشه و تا ابد، مالِ تو</span>
+        <span style="font-size: 0.82rem; color: var(--rose-muted);">برای فاطمه</span>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-ghost" id="close-final-btn">ماندن در اتاقِ گل‌ها</button>
+        <button type="button" class="modal-btn modal-btn-primary" id="replay-btn">مرور دوباره از اول</button>
+      </div>
+    </article>
+  </div>
+
+  <script>
+    const notes = [
+      {
+        id: 0, x: 0.36, y: 0.58,
+        place: 'میانِ دسته‌گل اصلی روی میز',
+        title: 'رزهای این اتاق',
+        body: 'اگه می‌شد برای هر باری که بهت فکر کردم یه شاخه رز بذارم، این اتاق جا نمی‌شد فاطمه. هر کدوم از این گلبرگ‌های قرمز، یه «دوستت دارم»ـه که تو سکوت دلم مونده بود.'
+      },
+      {
+        id: 1, x: 0.68, y: 0.46,
+        place: 'کنارِ شمع‌های لب پنجره',
+        title: 'نورِ شب‌های من',
+        body: 'بیرون هر چقدر تاریک و بارونی باشه، همین که یادِ تو می‌افتم دلم روشن می‌شه. تو اون آرامشی هستی که آدم یه عمر دنبالش می‌گرده و یه روز تو چشمای یه نفر پیداش می‌کنه.'
+      },
+      {
+        id: 2, x: 0.71, y: 0.66,
+        place: 'روی صندلیِ مخملیِ گل‌بارون',
+        title: 'جای خالیِ کنارم',
+        body: 'هر جای قشنگی که می‌رم، اولین چیزی که از ذهنم رد می‌شه اینه: کاش الان فاطمه اینجا بود. همهٔ لحظه‌های خوب دنیا، وقتی تو کنارمی کامل می‌شن.'
+      },
+      {
+        id: 3, x: 0.14, y: 0.50,
+        place: 'در کنارِ شمع‌های سمت چپ',
+        title: 'لبخندِ تو',
+        body: 'یه جادویی تو خنده‌ت هست که هیچ‌کس دیگه‌ای نداره. حتی وسط خسته‌ترین روزها، یه لبخندِ کوتاهت کافیه تا یادم بیاد زندگی چقدر ارزشِ زیستن داره.'
+      },
+      {
+        id: 4, x: 0.81, y: 0.79,
+        place: 'نزدیکِ شمع‌های روشنِ کف اتاق',
+        title: 'انتخابِ هر روزِ من',
+        body: 'عشق برای من فقط یه حسِ لحظه‌ای نبود؛ از روزی که اومدی، هر صبح دوباره و از ته دل تورو انتخاب می‌کنم، فاطمه. امروز، فردا، همیشه.'
+      }
+    ];
+
+    const finalLetterLines = [
+      'فاطمه جان، این اتاق رو با صدها شاخه رز قرمز چیدم تا فقط یک ذره از حسی که هر روز تو دلم برای تو می‌تپه رو نشون بدم؛ هرچند هیچ گلی، هیچ نوری و هیچ کلمه‌ای به زیباییِ حضور خودت نمی‌رسه.',
+      'از وقتی اومدی، معنیِ آرامش برام عوض شد. آرامش دیگه یک مکان نیست؛ آرامش صدای توئه، نگاه مهربونِ توئه، و دونستنِ اینه که تو این دنیای بزرگ، دلم به دستای تو گرمه.',
+      'هر وقت دلت تنگ شد یا خسته بودی، یادت باشه اینجا همیشه اتاقی هست پر از گل‌های رز قرمز و یک قلب که بی‌قید و شرط، هر روز بیشتر از دیروز، دوستت داره.'
+    ];
+
+    const realCandles = [
+      { x: 0.115, y: 0.528, s: 0.78 }, { x: 0.136, y: 0.503, s: 0.92 },
+      { x: 0.294, y: 0.618, s: 1.12 }, { x: 0.287, y: 0.672, s: 0.92 },
+      { x: 0.323, y: 0.660, s: 0.96 }, { x: 0.331, y: 0.498, s: 0.72 },
+      { x: 0.446, y: 0.638, s: 0.88 }, { x: 0.468, y: 0.606, s: 1.08 },
+      { x: 0.545, y: 0.706, s: 0.90 }, { x: 0.571, y: 0.697, s: 0.94 },
+      { x: 0.670, y: 0.494, s: 0.88 }, { x: 0.691, y: 0.506, s: 0.82 },
+      { x: 0.788, y: 0.794, s: 1.12 }, { x: 0.763, y: 0.832, s: 0.98 },
+      { x: 0.843, y: 0.850, s: 0.98 }, { x: 0.176, y: 0.884, s: 1.12 }
+    ];
+
+    const stage = document.getElementById('stage');
+    const cameraRig = document.getElementById('camera-rig');
+    const roomPhoto = document.getElementById('room-photo');
+    const entranceVeil = document.getElementById('entrance-veil');
+    const enterBtn = document.getElementById('enter-btn');
+    const hotspotsLayer = document.getElementById('hotspots-layer');
+    const progressText = document.getElementById('progress-text');
+    const progressDots = document.getElementById('progress-dots');
+    const nextActionBtn = document.getElementById('next-action-btn');
+    const roomHint = document.getElementById('room-hint');
+
+    const noteModal = document.getElementById('note-modal');
+    const notePlace = document.getElementById('note-place');
+    const noteHeading = document.getElementById('note-heading');
+    const noteBody = document.getElementById('note-body');
+    const closeNoteBtn = document.getElementById('close-note-btn');
+    const nextNoteBtn = document.getElementById('next-note-btn');
+
+    const finalModal = document.getElementById('final-modal');
+    const finalParagraphs = document.getElementById('final-paragraphs');
+    const closeFinalBtn = document.getElementById('close-final-btn');
+    const replayBtn = document.getElementById('replay-btn');
+
+    const audioBtn = document.getElementById('audio-btn');
+    const audioLabel = document.getElementById('audio-label');
+    const showerBtn = document.getElementById('shower-btn');
+
+    const readNotes = new Set();
+    let currentNoteIndex = -1;
+    let hotspotEls = [];
+    let hasEntered = false;
+    let focusTarget = null; // { x, y, zoom } when focusing a landmark!
+
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const toPersian = num => String(num).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+    // =====================================================
+    // EXACT object-fit: cover METRICS
+    // =====================================================
+    let coverMetrics = { renderW: 1280, renderH: 720, offsetX: 0, offsetY: 0, vw: 1280, vh: 720, viewRatio: 1.77 };
+
+    function computeCoverMetrics() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const natW = roomPhoto.naturalWidth || 1600;
+      const natH = roomPhoto.naturalHeight || 900;
+      const imgRatio = natW / natH;
+      const viewRatio = vw / vh;
+      let renderW, renderH, offsetX, offsetY;
+      if (viewRatio > imgRatio) {
+        renderW = vw; renderH = vw / imgRatio; offsetX = 0; offsetY = (vh - renderH) / 2;
+      } else {
+        renderH = vh; renderW = vh * imgRatio; offsetX = (vw - renderW) / 2; offsetY = 0;
+      }
+      coverMetrics = { renderW, renderH, offsetX, offsetY, vw, vh, viewRatio };
+      return coverMetrics;
+    }
+
+    // =====================================================
+    // LYRICAL STAGGERED WORD REVEAL FOR PERSIAN TEXT
+    // =====================================================
+    function renderLyricalWords(container, text, baseDelayMs = 40, stepMs = 26) {
+      container.innerHTML = '';
+      if (prefersReduced) {
+        container.textContent = text;
+        return;
+      }
+      const words = text.split(' ');
+      words.forEach((word, i) => {
+        const span = document.createElement('span');
+        span.className = 'lyric-word';
+        span.style.animationDelay = `${baseDelayMs + i * stepMs}ms`;
+        span.textContent = word;
+        container.appendChild(span);
+        if (i < words.length - 1) container.appendChild(document.createTextNode(' '));
+      });
+    }
+
+    // =====================================================
+    // HOTSPOTS & LANDMARK LOCK
+    // =====================================================
+    function createUI() {
+      hotspotsLayer.innerHTML = '';
+      progressDots.innerHTML = '';
+      hotspotEls = [];
+
+      notes.forEach((n, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'hotspot';
+        btn.setAttribute('aria-label', `باز کردن یادداشت ${n.title}`);
+        btn.innerHTML = `
+          <span class="hotspot-halo" style="animation-delay: ${(idx * 0.35).toFixed(2)}s"></span>
+          <span class="hotspot-ripple" style="animation-delay: ${(idx * 0.45).toFixed(2)}s"></span>
+          <span class="hotspot-ripple-2" style="animation-delay: ${(idx * 0.45 + 1.2).toFixed(2)}s"></span>
+          <span class="hotspot-ring"></span>
+          <span class="hotspot-core"></span>
+          <span class="hotspot-label">${n.title}</span>
+        `;
+        btn.addEventListener('click', e => {
+          spawnMagicBloom(e.clientX, e.clientY, 18, 8);
+          openNote(idx);
+        });
+        hotspotsLayer.appendChild(btn);
+        hotspotEls.push(btn);
+
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'progress-dot';
+        dot.setAttribute('aria-label', n.title);
+        dot.addEventListener('click', () => openNote(idx));
+        progressDots.appendChild(dot);
+      });
+
+      positionHotspots();
+      updateProgressUI();
+    }
+
+    function positionHotspots() {
+      const { renderW, renderH, offsetX, offsetY, vw, vh, viewRatio } = computeCoverMetrics();
+      const isPortraitNarrow = vw < 640 && viewRatio < 0.75;
+      const mobileSpots = [
+        { x: 0.22, y: 0.56 }, { x: 0.78, y: 0.47 },
+        { x: 0.58, y: 0.59 }, { x: 0.38, y: 0.67 }, { x: 0.74, y: 0.75 }
+      ];
+
+      notes.forEach((n, idx) => {
+        const el = hotspotEls[idx];
+        if (!el) return;
+        let px, py;
+        if (isPortraitNarrow) {
+          px = mobileSpots[idx].x * vw;
+          py = mobileSpots[idx].y * vh;
+        } else {
+          px = Math.max(42, Math.min(vw - 42, offsetX + n.x * renderW));
+          py = Math.max(96, Math.min(vh - 96, offsetY + n.y * renderH));
+        }
+        el.style.left = `${px}px`;
+        el.style.top = `${py}px`;
+      });
+    }
+
+    function updateProgressUI() {
+      const count = readNotes.size;
+      const ratio = count / notes.length;
+
+      stage.style.setProperty('--room-brightness', (0.88 + ratio * 0.2).toFixed(3));
+      stage.style.setProperty('--room-sat', (1.04 + ratio * 0.12).toFixed(3));
+      stage.style.setProperty('--warm-glow', (0.07 + ratio * 0.2).toFixed(3));
+
+      progressText.textContent = `${toPersian(count)} از ${toPersian(notes.length)} یادداشت`;
+      [...progressDots.children].forEach((d, i) => d.classList.toggle('done', readNotes.has(i)));
+      hotspotEls.forEach((h, i) => h.classList.toggle('is-read', readNotes.has(i)));
+
+      if (count === notes.length) {
+        nextActionBtn.textContent = 'باز کردن نامهٔ اصلی فاطمه';
+        nextActionBtn.classList.add('letter-ready');
+        roomHint.textContent = 'همهٔ شمع‌ها روشن شدن؛ نامهٔ اصلیِ تو آماده است';
+      } else if (count === 0) {
+        nextActionBtn.textContent = 'شروع خواندن';
+        nextActionBtn.classList.remove('letter-ready');
+        roomHint.textContent = 'روی نورهای گرمِ میان گل‌ها بزن یا هر جای اتاق کلیک کن';
+      } else {
+        nextActionBtn.textContent = 'یادداشت بعدی';
+        nextActionBtn.classList.remove('letter-ready');
+      }
+    }
+
+    function getNextUnreadIndex(afterIdx) {
+      for (let step = 1; step <= notes.length; step++) {
+        const candidate = (afterIdx + step) % notes.length;
+        if (!readNotes.has(candidate)) return candidate;
+      }
+      return -1;
+    }
+
+    function openNote(idx) {
+      currentNoteIndex = idx;
+      const n = notes[idx];
+      readNotes.add(idx);
+      updateProgressUI();
+
+      // Cinematic camera zoom smoothly toward the clicked rose/candle landmark!
+      focusTarget = {
+        x: (0.5 - n.x) * vw * 0.28,
+        y: (0.5 - n.y) * vh * 0.24,
+        zoom: 1.22
+      };
+
+      notePlace.textContent = n.place;
+      renderLyricalWords(noteHeading, n.title, 20, 45);
+      renderLyricalWords(noteBody, n.body, 110, 24);
+
+      nextNoteBtn.textContent = readNotes.size === notes.length ? 'خواندن نامهٔ اصلی فاطمه' : 'یادداشت بعدی';
+      finalModal.classList.remove('open');
+      noteModal.classList.add('open');
+    }
+
+    function closeNote() {
+      noteModal.classList.remove('open');
+      focusTarget = null;
+    }
+
+    function openFinalLetter() {
+      noteModal.classList.remove('open');
+      focusTarget = { x: 0, y: -vh * 0.04, zoom: 1.18 };
+      finalParagraphs.innerHTML = '';
+      let delay = 80;
+      finalLetterLines.forEach(line => {
+        const p = document.createElement('p');
+        p.className = 'note-body';
+        renderLyricalWords(p, line, delay, 18);
+        delay += line.split(' ').length * 18 + 120;
+        finalParagraphs.appendChild(p);
+      });
+      finalModal.classList.add('open');
+      triggerPetalShower(48);
+    }
+
+    function closeFinalLetter() {
+      finalModal.classList.remove('open');
+      focusTarget = null;
+    }
+
+    nextActionBtn.addEventListener('click', () => {
+      if (readNotes.size === notes.length) openFinalLetter();
+      else { const nextIdx = getNextUnreadIndex(currentNoteIndex); openNote(nextIdx === -1 ? 0 : nextIdx); }
+    });
+    nextNoteBtn.addEventListener('click', () => {
+      if (readNotes.size === notes.length) openFinalLetter();
+      else { const nextIdx = getNextUnreadIndex(currentNoteIndex); openNote(nextIdx === -1 ? 0 : nextIdx); }
+    });
+    closeNoteBtn.addEventListener('click', closeNote);
+    closeFinalBtn.addEventListener('click', closeFinalLetter);
+    replayBtn.addEventListener('click', () => {
+      readNotes.clear(); currentNoteIndex = -1; closeFinalLetter(); updateProgressUI();
+      setTimeout(() => openNote(0), 280);
+    });
+    noteModal.addEventListener('click', e => { if (e.target === noteModal) closeNote(); });
+    finalModal.addEventListener('click', e => { if (e.target === finalModal) closeFinalLetter(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeNote(); closeFinalLetter(); } });
+
+    // =====================================================
+    // BACKGROUND ROMANTIC SONG (music.mp3) WITH SMOOTH FADE
+    // =====================================================
+    const bgMusic = document.getElementById('bg-music');
+    let musicOn = false;
+    let fadeTimer = null;
+
+    function fadeVolume(targetVol, onComplete) {
+      if (fadeTimer) clearInterval(fadeTimer);
+      const step = targetVol > bgMusic.volume ? 0.05 : -0.06;
+      fadeTimer = setInterval(() => {
+        const next = bgMusic.volume + step;
+        if ((step > 0 && next >= targetVol) || (step < 0 && next <= targetVol)) {
+          bgMusic.volume = Math.max(0, Math.min(1, targetVol));
+          clearInterval(fadeTimer);
+          fadeTimer = null;
+          if (onComplete) onComplete();
+        } else {
+          bgMusic.volume = Math.max(0, Math.min(1, next));
+        }
+      }, 45);
+    }
+
+    function setMusic(enable) {
+      musicOn = enable;
+      audioBtn.classList.toggle('playing', musicOn);
+      audioBtn.setAttribute('aria-pressed', String(musicOn));
+      audioLabel.textContent = musicOn ? 'آهنگ روشن' : 'آهنگ خاموش';
+
+      if (musicOn) {
+        bgMusic.volume = 0.02;
+        const playPromise = bgMusic.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => fadeVolume(0.85))
+            .catch(() => {
+              musicOn = false;
+              audioBtn.classList.remove('playing');
+              audioBtn.setAttribute('aria-pressed', 'false');
+              audioLabel.textContent = 'آهنگ خاموش';
+            });
+        } else {
+          fadeVolume(0.85);
+        }
+      } else {
+        fadeVolume(0, () => { bgMusic.pause(); });
+      }
+    }
+
+    audioBtn.addEventListener('click', () => setMusic(!musicOn));
+    showerBtn.addEventListener('click', () => triggerPetalShower(44));
+
+    // Dramatic doorway swoop entrance!
+    enterBtn.addEventListener('click', () => {
+      hasEntered = true;
+      entranceVeil.classList.add('hidden-veil');
+      stage.classList.add('entered');
+      setMusic(true);
+      positionHotspots();
+      triggerPetalShower(36);
+      spawnMagicBloom(window.innerWidth * 0.5, window.innerHeight * 0.5, 28, 12);
+    });
+
+    // =====================================================
+    // HIGH-ENERGY CINEMATIC LIVING ENGINE (60 FPS)
+    // =====================================================
+    const candlesCanvas = document.getElementById('candles-canvas');
+    const cCtx = candlesCanvas.getContext('2d');
+    const atmoCanvas = document.getElementById('atmosphere-canvas');
+    const aCtx = atmoCanvas.getContext('2d');
+
+    let vw = window.innerWidth, vh = window.innerHeight;
+    let targetPX = 0, targetPY = 0, targetRotY = 0, targetRotX = 0;
+    let curPX = 0, curPY = 0, curRotY = 0, curRotX = 0;
+    let curCamZoom = 1.24; // starts zoomed in, swoops gracefully into room on entry!
+    let curFocusX = 0, curFocusY = 0;
+    let breezeForce = 0;
+
+    function resizeCanvases() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      vw = window.innerWidth;
+      vh = window.innerHeight;
+      candlesCanvas.width = vw * dpr; candlesCanvas.height = vh * dpr;
+      cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      atmoCanvas.width = vw * dpr; atmoCanvas.height = vh * dpr;
+      aCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      positionHotspots();
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    roomPhoto.addEventListener('load', resizeCanvases);
+
+    // Rich responsive 3D camera parallax + cursor stardust & fluttering mini-petals
+    let lastTrail = 0, lastPointerX = vw / 2;
+    window.addEventListener('pointermove', e => {
+      const nx = (e.clientX / Math.max(vw, 1) - 0.5) * 2;
+      const ny = (e.clientY / Math.max(vh, 1) - 0.5) * 2;
+      targetPX = -nx * 30;
+      targetPY = -ny * 17;
+      targetRotY = nx * 2.2;
+      targetRotX = -ny * 1.4;
+
+      const dx = e.clientX - lastPointerX;
+      lastPointerX = e.clientX;
+      breezeForce = Math.max(-2.6, Math.min(2.6, breezeForce + dx * 0.015));
+
+      if (!prefersReduced) {
+        const now = performance.now();
+        if (now - lastTrail > 32) {
+          lastTrail = now;
+          sparkles.push({
+            x: e.clientX + (Math.random() - 0.5) * 10,
+            y: e.clientY + (Math.random() - 0.5) * 10,
+            vx: (Math.random() - 0.5) * 0.8 + dx * 0.03,
+            vy: -0.6 - Math.random() * 0.85,
+            r: 1.5 + Math.random() * 2.3,
+            life: 1,
+            decay: 0.02 + Math.random() * 0.015,
+            hue: Math.random() > 0.35 ? 'gold' : 'rose'
+          });
+          if (Math.random() > 0.62) {
+            burstPetals.push(makeBurstPetal(e.clientX, e.clientY, 0.7));
+          }
+        }
+      }
+    });
+
+    stage.addEventListener('pointerdown', e => {
+      if (!hasEntered || prefersReduced) return;
+      if (e.target.closest('button')) return;
+      spawnMagicBloom(e.clientX, e.clientY, 20, 10);
+    });
+
+    const petalColors = [
+      'rgba(182, 22, 52, 0.86)',
+      'rgba(142, 14, 40, 0.78)',
+      'rgba(212, 38, 70, 0.74)',
+      'rgba(116, 10, 30, 0.68)'
+    ];
+
+    function makePetal(randomY = false, extraSpeed = 1) {
+      const depth = Math.random(); // 0..1
+      return {
+        x: Math.random() * (vw + 120) - 60,
+        y: randomY ? Math.random() * vh : -30 - Math.random() * 160,
+        depth,
+        size: 6 + depth * 14,
+        vy: (0.48 + depth * 1.15) * extraSpeed,
+        vx: -0.5 + Math.random() * 1.0,
+        swayPhase: Math.random() * Math.PI * 2,
+        swaySpeed: 0.016 + Math.random() * 0.022,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: -0.024 + Math.random() * 0.048,
+        flipPhase: Math.random() * Math.PI * 2,
+        color: petalColors[Math.floor(Math.random() * petalColors.length)]
+      };
+    }
+
+    function makeBurstPetal(x, y, power = 1) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (1.2 + Math.random() * 2.8) * power;
+      return {
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.2 * power,
+        size: 6 + Math.random() * 8,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: -0.06 + Math.random() * 0.12,
+        flipPhase: Math.random() * Math.PI * 2,
+        life: 1,
+        decay: 0.008 + Math.random() * 0.007,
+        color: petalColors[Math.floor(Math.random() * petalColors.length)]
+      };
+    }
+
+    function makeFirefly(randomY = false) {
+      return {
+        x: Math.random() * vw,
+        y: randomY ? Math.random() * vh : vh + 14,
+        r: 1.2 + Math.random() * 2.8,
+        vy: -0.35 - Math.random() * 0.65,
+        vx: (Math.random() - 0.5) * 0.5,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.03 + Math.random() * 0.04,
+        alpha: 0.4 + Math.random() * 0.55,
+        warm: Math.random() > 0.22
+      };
+    }
+
+    const sparkles = [];
+    const burstPetals = [];
+    const rings = [];
+    const candleEmbers = [];
+
+    function spawnMagicBloom(x, y, sparkCount = 18, petalCount = 8) {
+      if (prefersReduced) return;
+      rings.push({ x, y, r: 8, maxR: 115, life: 1 });
+      for (let i = 0; i < sparkCount; i++) {
+        const ang = (Math.PI * 2 * i) / sparkCount + Math.random() * 0.4;
+        const spd = 1.0 + Math.random() * 2.8;
+        sparkles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 0.8,
+          r: 1.6 + Math.random() * 2.6,
+          life: 1,
+          decay: 0.015 + Math.random() * 0.012,
+          hue: i % 3 === 0 ? 'rose' : 'gold'
+        });
+      }
+      for (let i = 0; i < petalCount; i++) {
+        burstPetals.push(makeBurstPetal(x, y, 1.15));
+      }
+    }
+
+    function triggerPetalShower(count = 40) {
+      if (prefersReduced) return;
+      for (let i = 0; i < count; i++) {
+        const bp = makeBurstPetal(Math.random() * vw, -20 - Math.random() * 140, 0.8);
+        bp.vx = (Math.random() - 0.5) * 2.2;
+        bp.vy = 1.4 + Math.random() * 2.2;
+        bp.size = 7 + Math.random() * 11;
+        bp.decay = 0.0045 + Math.random() * 0.003;
+        burstPetals.push(bp);
+      }
+    }
+
+    let petals = [];
+    let fireflies = [];
+
+    function drawPetalShape(ctx, size) {
+      ctx.beginPath();
+      ctx.moveTo(0, -size);
+      ctx.bezierCurveTo(size * 0.92, -size * 0.65, size * 0.98, size * 0.55, 0, size);
+      ctx.bezierCurveTo(-size * 0.98, size * 0.55, -size * 0.92, -size * 0.65, 0, -size);
+      ctx.fill();
+    }
+
+    function renderLiveCandleFlames(t) {
+      cCtx.clearRect(0, 0, vw, vh);
+      const { renderW, renderH, offsetX, offsetY } = coverMetrics;
+      const scaleUnit = Math.min(renderW, renderH) / 720;
+
+      realCandles.forEach((c, idx) => {
+        const cx = offsetX + c.x * renderW;
+        const cy = offsetY + c.y * renderH;
+        if (cx < -80 || cx > vw + 80 || cy < -80 || cy > vh + 80) return;
+
+        const f1 = Math.sin(t * 0.0078 + idx * 1.9);
+        const f2 = Math.sin(t * 0.0165 + idx * 3.1);
+        const f3 = Math.cos(t * 0.0042 + idx * 0.8);
+        const flicker = 0.82 + 0.14 * f1 + 0.09 * f2 + 0.06 * f3;
+        const swayX = (f1 * 1.5 + f2 * 0.9 + breezeForce * 0.9) * c.s;
+
+        // Luminous dancing amber pool washing across nearby roses
+        const poolR = 72 * c.s * scaleUnit * (0.9 + 0.16 * flicker);
+        const pool = cCtx.createRadialGradient(cx, cy, 1, cx, cy, poolR);
+        pool.addColorStop(0, `rgba(255, 232, 168, ${(0.48 * flicker).toFixed(3)})`);
+        pool.addColorStop(0.32, `rgba(250, 174, 78, ${(0.24 * flicker).toFixed(3)})`);
+        pool.addColorStop(0.7, `rgba(235, 112, 42, ${(0.08 * flicker).toFixed(3)})`);
+        pool.addColorStop(1, 'rgba(235, 112, 42, 0)');
+        cCtx.fillStyle = pool;
+        cCtx.beginPath();
+        cCtx.arc(cx, cy, poolR, 0, Math.PI * 2);
+        cCtx.fill();
+
+        // Vivid dancing teardrop candle flame
+        const fw = 4.6 * c.s * scaleUnit;
+        const fh = 13.5 * c.s * scaleUnit * (0.88 + 0.22 * flicker);
+        cCtx.save();
+        cCtx.translate(cx, cy);
+        cCtx.fillStyle = `rgba(255, 248, 212, ${(0.88 * flicker).toFixed(3)})`;
+        cCtx.beginPath();
+        cCtx.moveTo(swayX, -fh);
+        cCtx.quadraticCurveTo(fw, -fh * 0.32, 0, fh * 0.28);
+        cCtx.quadraticCurveTo(-fw, -fh * 0.32, swayX, -fh);
+        cCtx.fill();
+        cCtx.restore();
+
+        // Spawn tiny rising golden flame embers straight from candle wicks
+        if (Math.random() < 0.045 && candleEmbers.length < 70) {
+          candleEmbers.push({
+            x: cx + (Math.random() - 0.5) * 4,
+            y: cy - fh * 0.8,
+            vx: (Math.random() - 0.5) * 0.35 + breezeForce * 0.12,
+            vy: -0.6 - Math.random() * 0.9,
+            r: 1.0 + Math.random() * 1.5,
+            life: 1,
+            decay: 0.012 + Math.random() * 0.012
+          });
+        }
+      });
+
+      // Render rising candle embers
+      for (let i = candleEmbers.length - 1; i >= 0; i--) {
+        const e = candleEmbers[i];
+        e.x += e.vx + Math.sin(t * 0.008 + i) * 0.25;
+        e.y += e.vy;
+        e.life -= e.decay;
+        if (e.life <= 0) { candleEmbers.splice(i, 1); continue; }
+        const g = cCtx.createRadialGradient(e.x, e.y, 0.2, e.x, e.y, e.r * 3.2);
+        g.addColorStop(0, `rgba(255, 240, 195, ${(e.life * 0.92).toFixed(3)})`);
+        g.addColorStop(1, 'rgba(255, 180, 90, 0)');
+        cCtx.fillStyle = g;
+        cCtx.beginPath();
+        cCtx.arc(e.x, e.y, e.r * 3.2, 0, Math.PI * 2);
+        cCtx.fill();
+      }
+    }
+
+    function renderAtmosphere(t) {
+      aCtx.clearRect(0, 0, vw, vh);
+      breezeForce *= 0.96;
+      const ambientWind = Math.sin(t * 0.0007) * 0.55 + breezeForce;
+
+      // 1) Glowing golden & rose fireflies weaving visibly across the room
+      fireflies.forEach(f => {
+        f.phase += f.speed;
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.phase) * 0.55 + ambientWind * 0.25;
+        if (f.y < -18) Object.assign(f, makeFirefly(false));
+        if (f.x < -18) f.x = vw + 14;
+        if (f.x > vw + 18) f.x = -14;
+
+        const twinkle = 0.35 + 0.65 * Math.abs(Math.sin(f.phase * 1.5));
+        const a = f.alpha * twinkle;
+        const g = aCtx.createRadialGradient(f.x, f.y, 0.3, f.x, f.y, f.r * 4.2);
+        if (f.warm) {
+          g.addColorStop(0, `rgba(255, 238, 192, ${a.toFixed(3)})`);
+          g.addColorStop(0.45, `rgba(248, 192, 114, ${(a * 0.42).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(248, 192, 114, 0)');
+        } else {
+          g.addColorStop(0, `rgba(255, 210, 224, ${a.toFixed(3)})`);
+          g.addColorStop(0.45, `rgba(232, 108, 142, ${(a * 0.38).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(232, 108, 142, 0)');
+        }
+        aCtx.fillStyle = g;
+        aCtx.beginPath();
+        aCtx.arc(f.x, f.y, f.r * 4.2, 0, Math.PI * 2);
+        aCtx.fill();
+      });
+
+      // 2) Swirling multi-depth red rose petals
+      petals.forEach(p => {
+        p.swayPhase += p.swaySpeed;
+        p.flipPhase += p.swaySpeed * 1.45;
+        p.x += p.vx + Math.sin(p.swayPhase) * (0.65 + p.depth * 0.85) + ambientWind * (0.4 + p.depth * 0.7);
+        p.y += p.vy;
+        p.rot += p.rotSpeed + ambientWind * 0.008;
+
+        if (p.y > vh + 44) Object.assign(p, makePetal(false));
+        if (p.x < -60) p.x = vw + 44;
+        if (p.x > vw + 60) p.x = -44;
+
+        aCtx.save();
+        aCtx.translate(p.x, p.y);
+        aCtx.rotate(p.rot);
+        aCtx.scale(1, 0.38 + 0.62 * Math.abs(Math.cos(p.flipPhase)));
+        if (p.depth > 0.74) {
+          aCtx.shadowColor = 'rgba(155, 18, 46, 0.65)';
+          aCtx.shadowBlur = 10;
+        }
+        aCtx.fillStyle = p.color;
+        drawPetalShape(aCtx, p.size);
+        aCtx.restore();
+      });
+
+      // 3) Celebratory & interactive burst petals
+      for (let i = burstPetals.length - 1; i >= 0; i--) {
+        const bp = burstPetals[i];
+        bp.flipPhase += 0.08;
+        bp.x += bp.vx + ambientWind * 0.5;
+        bp.y += bp.vy;
+        bp.vy += 0.032; // soft gravity flutter
+        bp.vx *= 0.985;
+        bp.rot += bp.rotSpeed;
+        bp.life -= bp.decay;
+        if (bp.life <= 0 || bp.y > vh + 50) { burstPetals.splice(i, 1); continue; }
+        aCtx.save();
+        aCtx.globalAlpha = Math.min(1, bp.life * 1.4);
+        aCtx.translate(bp.x, bp.y);
+        aCtx.rotate(bp.rot);
+        aCtx.scale(1, 0.38 + 0.62 * Math.abs(Math.cos(bp.flipPhase)));
+        aCtx.fillStyle = bp.color;
+        drawPetalShape(aCtx, bp.size);
+        aCtx.restore();
+      }
+
+      // 4) Expanding golden click rings
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const rg = rings[i];
+        rg.r += (rg.maxR - rg.r) * 0.09;
+        rg.life -= 0.025;
+        if (rg.life <= 0) { rings.splice(i, 1); continue; }
+        aCtx.strokeStyle = `rgba(248, 212, 152, ${(rg.life * 0.55).toFixed(3)})`;
+        aCtx.lineWidth = 1.4;
+        aCtx.beginPath();
+        aCtx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+        aCtx.stroke();
+      }
+
+      // 5) Interactive cursor stardust & click sparks
+      for (let i = sparkles.length - 1; i >= 0; i--) {
+        const s = sparkles[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy *= 0.98;
+        s.life -= s.decay;
+        if (s.life <= 0) { sparkles.splice(i, 1); continue; }
+        const g = aCtx.createRadialGradient(s.x, s.y, 0.2, s.x, s.y, s.r * 3.8);
+        if (s.hue === 'rose') {
+          g.addColorStop(0, `rgba(255, 210, 224, ${(s.life * 0.95).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(230, 82, 120, 0)');
+        } else {
+          g.addColorStop(0, `rgba(255, 244, 206, ${(s.life * 0.95).toFixed(3)})`);
+          g.addColorStop(1, 'rgba(243, 188, 108, 0)');
+        }
+        aCtx.fillStyle = g;
+        aCtx.beginPath();
+        aCtx.arc(s.x, s.y, s.r * 3.8, 0, Math.PI * 2);
+        aCtx.fill();
+      }
+    }
+
+    function animate(t) {
+      // Smoothly interpolate parallax, 3D tilt, camera focus zoom, and cinematic breathing sweep
+      curPX += (targetPX - curPX) * 0.065;
+      curPY += (targetPY - curPY) * 0.065;
+      curRotY += (targetRotY - curRotY) * 0.06;
+      curRotX += (targetRotX - curRotX) * 0.06;
+
+      const baseZoom = hasEntered ? (1.105 + Math.sin(t * 0.00058) * 0.035) : 1.18;
+      const desiredZoom = focusTarget ? focusTarget.zoom : baseZoom;
+      const desiredFX = focusTarget ? focusTarget.x : 0;
+      const desiredFY = focusTarget ? focusTarget.y : 0;
+
+      curCamZoom += (desiredZoom - curCamZoom) * 0.055;
+      curFocusX += (desiredFX - curFocusX) * 0.055;
+      curFocusY += (desiredFY - curFocusY) * 0.055;
+
+      const sweepX = hasEntered && !focusTarget ? Math.sin(t * 0.00046) * 26 : 0;
+      const sweepY = hasEntered && !focusTarget ? Math.cos(t * 0.00037) * 13 : 0;
+      const pxScale = focusTarget ? 0.35 : 1;
+
+      const tx = (curPX * pxScale + sweepX + curFocusX).toFixed(2);
+      const ty = (curPY * pxScale + sweepY + curFocusY).toFixed(2);
+      const ry = (curRotY * pxScale).toFixed(2);
+      const rx = (curRotX * pxScale).toFixed(2);
+
+      cameraRig.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${curCamZoom.toFixed(4)}) rotateY(${ry}deg) rotateX(${rx}deg)`;
+
+      if (hasEntered) renderLiveCandleFlames(t);
+      renderAtmosphere(t);
+      requestAnimationFrame(animate);
+    }
+
+    createUI();
+    resizeCanvases();
+    if (!prefersReduced) {
+      petals = Array.from({ length: 50 }, () => makePetal(true));
+      fireflies = Array.from({ length: 52 }, () => makeFirefly(true));
+      requestAnimationFrame(animate);
+    }
+  </script>
+</body>
+</html>
